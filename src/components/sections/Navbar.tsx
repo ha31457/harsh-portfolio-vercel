@@ -78,7 +78,7 @@ export const Navbar: React.FC = () => {
             {/* Resume Button */}
             <div className="hidden md:block">
               <a
-                href="https://drive.google.com/file/d/1IxUtFg8jIpc1eFyv8hzptphkVvPezSE_/view?usp=sharing"
+                href="https://drive.google.com/file/d/1rCXxh5Ow0icZNkGx7d56j4Ljg6xeW4HR/view?usp=sharing"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-1.5 font-mono text-xs font-semibold border border-slate-700 bg-slate-900/40 text-slate-300 rounded hover:border-brand-blue hover:text-white transition-all flex items-center gap-1.5"
@@ -120,7 +120,7 @@ export const Navbar: React.FC = () => {
               </a>
             ))}
             <a
-              href="https://drive.google.com/file/d/1IxUtFg8jIpc1eFyv8hzptphkVvPezSE_/view?usp=sharing"
+              href="https://drive.google.com/file/d/1rCXxh5Ow0icZNkGx7d56j4Ljg6xeW4HR/view?usp=sharing"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setIsOpen(false)}

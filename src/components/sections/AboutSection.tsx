@@ -6,15 +6,15 @@ import { SectionHeader } from "../ui/SectionHeader";
 import { Cpu, Award, BookOpen, Server, Layers, Database, Radio, Wrench } from "lucide-react";
 
 export const AboutSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<"bio" | "principles" | "internship">("bio");
+  const [activeTab, setActiveTab] = useState<"bio" | "principles" | "nuv" | "infosys">("bio");
 
   const systemSpecs = [
     { label: "Language Runtime", value: "Java 21 (LTS) / JVM", icon: <Cpu size={14} className="text-brand-blue" /> },
-    { label: "Backend Framework", value: "Spring Boot 3.x / WebMVC", icon: <Server size={14} className="text-brand-cyan" /> },
-    { label: "Caching Infrastructure", value: "Redis (In-Memory K-V)", icon: <Layers size={14} className="text-brand-cyan" /> },
-    { label: "Relational Storage", value: "PostgreSQL (Master-Replica)", icon: <Database size={14} className="text-emerald-400" /> },
+    { label: "Backend Framework", value: "Spring Boot 3.x / 4.x", icon: <Server size={14} className="text-brand-cyan" /> },
+    { label: "Caching Infrastructure", value: "Redis (Distributed Caching)", icon: <Layers size={14} className="text-brand-cyan" /> },
+    { label: "Relational Storage", value: "PostgreSQL & MySQL", icon: <Database size={14} className="text-emerald-400" /> },
     { label: "Event Broker", value: "Apache Kafka (Log Appender)", icon: <Radio size={14} className="text-brand-purple" /> },
-    { label: "Tooling Ecosystem", value: "Git, Docker, Firebase", icon: <Wrench size={14} className="text-slate-400" /> },
+    { label: "Tooling Ecosystem", value: "Git, Docker, Linux", icon: <Wrench size={14} className="text-slate-400" /> },
   ];
 
   return (
@@ -35,7 +35,7 @@ export const AboutSection: React.FC = () => {
             <GlassCard className="bg-slate-900/30 flex-1 flex flex-col h-full" hoverEffect={false}>
               
               {/* Tab Selector */}
-              <div className="flex border-b border-slate-800/80 mb-6 font-mono text-xs">
+              <div className="flex flex-wrap border-b border-slate-800/80 mb-6 font-mono text-[10px] md:text-xs gap-1 md:gap-0">
                 <button
                   onClick={() => setActiveTab("bio")}
                   className={`pb-3 pr-4 font-bold border-b-2 transition-all ${
@@ -44,7 +44,7 @@ export const AboutSection: React.FC = () => {
                       : "text-slate-500 border-transparent hover:text-slate-300"
                   }`}
                 >
-                  01 // MY BACKGROUND
+                  01 // BIO
                 </button>
                 <button
                   onClick={() => setActiveTab("principles")}
@@ -54,17 +54,27 @@ export const AboutSection: React.FC = () => {
                       : "text-slate-500 border-transparent hover:text-slate-300"
                   }`}
                 >
-                  02 // ENGINEERING PRINCIPLES
+                  02 // PRINCIPLES
                 </button>
                 <button
-                  onClick={() => setActiveTab("internship")}
+                  onClick={() => setActiveTab("nuv")}
                   className={`pb-3 px-4 font-bold border-b-2 transition-all ${
-                    activeTab === "internship"
+                    activeTab === "nuv"
                       ? "text-brand-blue border-brand-blue"
                       : "text-slate-500 border-transparent hover:text-slate-300"
                   }`}
                 >
-                  03 // UNIVERSITY INTERNSHIP
+                  03 // NUV INTERN
+                </button>
+                <button
+                  onClick={() => setActiveTab("infosys")}
+                  className={`pb-3 px-4 font-bold border-b-2 transition-all ${
+                    activeTab === "infosys"
+                      ? "text-brand-blue border-brand-blue"
+                      : "text-slate-500 border-transparent hover:text-slate-300"
+                  }`}
+                >
+                  04 // INFOSYS INTERN
                 </button>
               </div>
 
@@ -73,13 +83,13 @@ export const AboutSection: React.FC = () => {
                 {activeTab === "bio" && (
                   <div className="space-y-4 font-sans text-slate-300 leading-relaxed text-sm md:text-base">
                     <p>
-                      I am a B.Tech Computer Science and Engineering student at <strong className="text-white">Navrachana University</strong>, moving into my final year of study. With a current CGPA of <strong className="text-white">8.33 / 10</strong>, my academic path has been centered on foundational computer science principles: Object-Oriented Programming (OOP), Data Structures & Algorithms (DSA), and Database Management Systems.
+                      I am a B.Tech Computer Science and Engineering student at <strong className="text-white">Navrachana University</strong>, moving into my final year of study. With a current GPA of <strong className="text-white">8.4 / 10</strong>, my academic path has been centered on foundational computer science principles: Object-Oriented Programming (OOP), Data Structures & Algorithms (DSA), and Database Management Systems.
                     </p>
                     <p>
                       While frontend development allows me to express interactive ideas, my core passion lies in the <strong className="text-white">invisible parts of software</strong>. I am deeply interested in system architectures, REST API optimization, caching dynamics, and building applications that can scale to handle massive transaction volumes.
                     </p>
                     <p>
-                      Ultimately, my goal is to join <strong className="text-white">Google as a Software Engineer</strong>, where I can contribute to infrastructure platforms that serve billions of requests per second. I treat every project as an opportunity to study how production systems deal with crash failovers, concurrency, and data consistency.
+                      Ultimately, my goal is to join <strong className="text-white">Google as a Software Engineer</strong>, where I can build highly scalable software systems that serve millions of concurrent requests. I treat every project as an opportunity to study how production systems deal with crash failovers, concurrency, and data consistency.
                     </p>
                   </div>
                 )}
@@ -112,7 +122,7 @@ export const AboutSection: React.FC = () => {
                   </div>
                 )}
 
-                {activeTab === "internship" && (
+                {activeTab === "nuv" && (
                   <div className="space-y-4 font-sans text-slate-300 leading-relaxed text-sm md:text-base">
                     <p>
                       Currently, I serve as a <strong className="text-white">Student Intern at Navrachana University</strong>, where I assist the lead faculty in coordinating Data Science academic sessions.
@@ -122,6 +132,20 @@ export const AboutSection: React.FC = () => {
                     </p>
                     <p>
                       Teaching is a powerful way to reinforce my own knowledge. Having to explain database normalization, thread pools, or dataset ingestion vectors to peers forces me to clarify my own understanding of core concepts.
+                    </p>
+                  </div>
+                )}
+
+                {activeTab === "infosys" && (
+                  <div className="space-y-4 font-sans text-slate-300 leading-relaxed text-sm md:text-base">
+                    <p>
+                      I am a <strong className="text-white">Java Track Intern</strong> in the Infosys Springboard Virtual Internship 7.0 (June 2026 – Present).
+                    </p>
+                    <p>
+                      My core focus is building a full-stack <strong className="text-white">carbon footprint tracking platform</strong> using Spring Boot for the backend and React.js for the frontend. The system processes user-logged activities (transport, energy, food, shopping) and dynamically computes emissions based on IPCC and EPA datasets.
+                    </p>
+                    <p>
+                      I designed REST APIs for reduction suggestions, goal metrics, milestone tracking, and built an interactive analytics dashboard featuring CO2 breakdown charts, peer benchmarking, and a community leaderboard.
                     </p>
                   </div>
                 )}
@@ -147,7 +171,7 @@ export const AboutSection: React.FC = () => {
                   <Server size={16} className="text-brand-cyan" />
                   <div>
                     <div className="text-[9px] text-slate-500 uppercase">INTERNSHIP</div>
-                    <div className="text-xs font-bold text-white">NUV Intern</div>
+                    <div className="text-xs font-bold text-white">Infosys / NUV</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">

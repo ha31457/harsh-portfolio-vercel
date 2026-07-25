@@ -213,7 +213,7 @@ export const ContactSection: React.FC = () => {
                 Review my academic credentials, certifications, data science internships, and software systems portfolio in a single PDF.
               </p>
               <a
-                href="https://drive.google.com/file/d/1IxUtFg8jIpc1eFyv8hzptphkVvPezSE_/view?usp=sharing"
+                href="https://drive.google.com/file/d/1rCXxh5Ow0icZNkGx7d56j4Ljg6xeW4HR/view?usp=sharing"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full text-center py-2.5 bg-slate-900 border border-slate-700 hover:border-brand-purple rounded font-mono text-xs font-semibold text-slate-200 hover:text-white transition-all flex items-center justify-center gap-2"

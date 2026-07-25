@@ -72,8 +72,9 @@ export const HeroSection: React.FC = () => {
             {/* Animated badges row */}
             <motion.div className="flex flex-wrap gap-2.5" variants={itemVariants}>
               <Badge text="Backend Focused" variant="blue" pulse={true} />
-              <Badge text="8.33 CGPA" variant="cyan" />
+              <Badge text="8.4 GPA" variant="cyan" />
               <Badge text="Merit Scholar" variant="purple" />
+              <Badge text="Infosys Intern" variant="cyan" pulse={true} />
               <Badge text="Student Intern @ NUV" variant="gray" />
             </motion.div>
 
@@ -92,7 +93,7 @@ export const HeroSection: React.FC = () => {
               className="text-base sm:text-lg text-slate-400 font-sans max-w-xl leading-relaxed"
               variants={itemVariants}
             >
-              Backend Engineer | Distributed Systems Enthusiast | System Design Learner. Focus areas include Java, Spring Boot, microservices architecture, and caching strategies. Driven by a career goal to design large-scale infrastructure at Google.
+              Backend Engineer | Distributed Systems Enthusiast | System Design Learner. Focus areas include Java, Spring Boot, microservices architecture, and caching strategies. Driven by a career goal to build highly scalable software systems.
             </motion.p>
 
             {/* Micro Metrics Panel */}
@@ -128,7 +129,7 @@ export const HeroSection: React.FC = () => {
               </a>
 
               <a
-                href="https://drive.google.com/file/d/1IxUtFg8jIpc1eFyv8hzptphkVvPezSE_/view?usp=sharing"
+                href="https://drive.google.com/file/d/1rCXxh5Ow0icZNkGx7d56j4Ljg6xeW4HR/view?usp=sharing"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 font-mono text-xs font-semibold border border-slate-700 bg-slate-900/60 text-slate-200 rounded hover:bg-slate-800/80 transition-all flex items-center gap-1.5 hover:border-slate-500 hover:scale-105"

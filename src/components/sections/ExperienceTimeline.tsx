@@ -28,22 +28,22 @@ export const ExperienceTimeline: React.FC = () => {
               Professional Experience
             </h3>
 
-            {/* Navrachana University Intern Entry */}
+            {/* Infosys Intern Entry */}
             <GlassCard className="bg-slate-900/30 p-6 border-slate-800/80" hoverEffect={true}>
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
                 <div>
                   <h4 className="text-lg font-bold text-white font-sans">
-                    Student Intern
+                    Java Track Intern
                   </h4>
                   <span className="text-xs font-mono text-brand-sky font-semibold">
-                    Navrachana University
+                    Infosys Springboard Virtual Internship 7.0
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge text="Current Role" variant="cyan" pulse={true} />
+                  <Badge text="Current Role" variant="blue" pulse={true} />
                   <span className="text-xs font-mono text-slate-500 flex items-center gap-1.5">
                     <Calendar size={12} />
-                    Active
+                    June 2026 – Present
                   </span>
                 </div>
               </div>
@@ -53,19 +53,68 @@ export const ExperienceTimeline: React.FC = () => {
                 <li className="flex items-start gap-2.5">
                   <CheckCircle size={15} className="text-brand-cyan mt-0.5 flex-shrink-0" />
                   <span>
-                    Assisting the lead faculty in coordinating academic teaching sessions for <strong className="text-white">Data Science</strong> classes, bridging theoretical topics with practical implementation.
+                    Building a full-stack <strong className="text-white">carbon footprint tracking platform</strong> (Spring Boot + React.js) to log daily activities across transport, electricity, food, and shopping.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle size={15} className="text-brand-cyan mt-0.5 flex-shrink-0" />
                   <span>
-                    Helping students master core concepts in database management systems, data analysis pipelines, and structural query logic.
+                    Applying rule-based emission formulas (kg CO2e) sourced from <strong className="text-white">IPCC</strong> and <strong className="text-white">EPA</strong> datasets to calculate weekly and monthly footprint totals.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <CheckCircle size={15} className="text-brand-cyan mt-0.5 flex-shrink-0" />
                   <span>
-                    Conducting collaborative code reviews and problem-solving exercises during academic workshops to accelerate peer technical growth.
+                    Designing optimized REST APIs for personalized reduction recommendations, user-defined sustainability goals with milestone tracking, and an interactive dashboard featuring CO2 breakdown charts, trend analysis, peer benchmarking, and a community leaderboard.
+                  </span>
+                </li>
+              </ul>
+
+              {/* System logs decoration at bottom */}
+              <div className="mt-6 pt-4 border-t border-slate-800/40 flex justify-between font-mono text-[9px] text-slate-600">
+                <span>ROLE_ID: INFOSYS_INTERN_2026</span>
+                <span>DEPT: JAVA_TRACK</span>
+              </div>
+            </GlassCard>
+
+            {/* Navrachana University Intern Entry */}
+            <GlassCard className="bg-slate-900/30 p-6 border-slate-800/80" hoverEffect={true}>
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h4 className="text-lg font-bold text-white font-sans">
+                    Student Intern – Data Science Course
+                  </h4>
+                  <span className="text-xs font-mono text-brand-sky font-semibold">
+                    Navrachana University
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge text="Academic Role" variant="cyan" />
+                  <span className="text-xs font-mono text-slate-500 flex items-center gap-1.5">
+                    <Calendar size={12} />
+                    Jan 2026 – Present
+                  </span>
+                </div>
+              </div>
+
+              {/* Responsibilities list */}
+              <ul className="space-y-3 font-sans text-sm text-slate-300">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle size={15} className="text-brand-cyan mt-0.5 flex-shrink-0" />
+                  <span>
+                    Assisting lead faculty in delivering <strong className="text-white">Data Science</strong> coursework, bridging theoretical statistical concepts with practical execution.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle size={15} className="text-brand-cyan mt-0.5 flex-shrink-0" />
+                  <span>
+                    Conducting interactive tutorial sessions on core ML algorithms, statistical concepts, database query formulation, and data pipelines.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle size={15} className="text-brand-cyan mt-0.5 flex-shrink-0" />
+                  <span>
+                    Resolving individual student queries, leading code debugging, and reinforcing fundamental software concepts.
                   </span>
                 </li>
               </ul>
@@ -100,8 +149,8 @@ export const ExperienceTimeline: React.FC = () => {
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-lg font-mono font-bold text-brand-purple">8.33</span>
-                  <span className="text-[9px] font-mono text-slate-500"> / 10 CGPA</span>
+                  <span className="text-lg font-mono font-bold text-brand-purple">8.4</span>
+                  <span className="text-[9px] font-mono text-slate-500"> / 10 GPA</span>
                 </div>
               </div>
               <p className="text-xs text-slate-400 font-sans leading-relaxed">

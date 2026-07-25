@@ -26,54 +26,59 @@ interface NodeDescriptor {
 }
 
 export const ProjectsSection: React.FC = () => {
-  const [activeProjectTab, setActiveProjectTab] = useState<"intellishop" | "scalecart">("intellishop");
-  const [activeSubTab, setActiveSubTab] = useState<"overview" | "core" | "async" | "roadmap">("overview");
+  const [activeProjectTab, setActiveProjectTab] = useState<"intellishop" | "linkify">("intellishop");
+  const [activeSubTab, setActiveSubTab] = useState<string>("overview");
   const [selectedNode, setSelectedNode] = useState<NodeDescriptor | null>(null);
 
   // System design documentation maps
   const intelliShopNodes: Record<string, NodeDescriptor> = {
-    auth: {
-      name: "Spring Security + JWT",
-      role: "Handles stateless API authentication. Generates token signatures on the server and decrypts payload on subsequent requests.",
-      tradeoff: "Reduced DB lookups for sessions vs. difficulty in token invalidation before expiry."
-    },
-    jpa: {
-      name: "Spring Data JPA (Hibernate)",
-      role: "ORM mapper layer. Configured with query methods, criteria specifications, and eager/lazy fetching controls.",
-      tradeoff: "Rapid development speed, but requires strict profiling of fetch modes to avoid the N+1 query problem."
-    },
-    mysql: {
-      name: "MySQL Database",
-      role: "Primary persistent relational storage. Table schemas designed in 3NF to avoid update anomalies.",
-      tradeoff: "Guaranteed ACID transactions, but requires secondary indexes on search columns to prevent full-table scans under load."
-    }
-  };
-
-  const scaleCartNodes: Record<string, NodeDescriptor> = {
-    gateway: {
-      name: "Spring Cloud Gateway",
-      role: "Spring-native API Gateway that acts as a single point of entry routing client requests to underlying Spring Boot microservices.",
-      tradeoff: "Tightly integrated with Spring Boot ecosystem, but introduces slightly higher memory footprint compared to non-JVM proxies."
+    security: {
+      name: "Spring Security & JWT",
+      role: "Secures client APIs with stateless JWT tokens (15-min rotation), DB-backed refresh token sessions with unique UUID identities, and strict Role-Based Access Control (RBAC) enforcement.",
+      tradeoff: "Eliminates database lookup overhead for every individual request, but requires active scheduler routines to clean up expired sessions from the persistence layer."
     },
     redis: {
-      name: "Redis Cache Layer",
-      role: "Write-through caching layer for product listings. Cache hits served in sub-millisecond response durations.",
-      tradeoff: "Drastic speedups and reduced load on Postgres, but introduces cache consistency challenges on update spikes."
+      name: "Redis Locking & Caching",
+      role: "Provides low-latency concurrency control using atomic SETNX + Lua release tokens for inventory locks, and sliding-window rate limiters via Redis Sorted Sets (ZSET) to prevent API abuse.",
+      tradeoff: "Protects inventory tables from concurrent worker collisions and dirty reads, but adds infrastructure dependency on Redis cluster state."
     },
     kafka: {
-      name: "Apache Kafka Streams",
-      role: "Message broker pipeline decoupling order placement from payment receipts and background notifications.",
-      tradeoff: "Achieves asynchronous eventual consistency and load shedding vs. complexity in transaction coordination."
+      name: "Apache Kafka Pipeline",
+      role: "Processes order transactions asynchronously using Kafka brokers to decouple user request flows from slow database writes, allowing orders to return immediately in PENDING state.",
+      tradeoff: "Drastically improves write throughput and decouples service execution paths, but introduces the complexity of managing eventual consistency."
     },
     postgres: {
-      name: "PostgreSQL Master-Replica",
-      role: "Replicated database setup. Order writes go to the primary node, while searches query replica shards.",
-      tradeoff: "Drastically scales search throughput, but introduces replication lag constraints."
+      name: "PostgreSQL Database",
+      role: "Guarantees strong ACID transaction boundaries for consolidated order and credit metadata, utilizing Hibernate caching and cascading cache invalidations (@CacheEvict).",
+      tradeoff: "Secures reliable transactional accounting, but requires persistent query optimization and fetching mode profiling to prevent N+1 query loops."
     }
   };
 
-  const handleNodeClick = (nodeKey: string, project: "intellishop" | "scalecart") => {
-    const map = project === "intellishop" ? intelliShopNodes : scaleCartNodes;
+  const linkifyNodes: Record<string, NodeDescriptor> = {
+    idgen: {
+      name: "Base62 & Snowflake Gen",
+      role: "Computes globally unique, collision-free short URL codes using a custom Base62 encoder backed by a Snowflake-style distributed ID generator.",
+      tradeoff: "Eliminates database-level sequencing locks and handles massive scales, but requires managing cluster machine IDs for the Snowflake generator."
+    },
+    redis: {
+      name: "Redis Write-Through Cache",
+      role: "Implements write-through caching strategies for popular/hot URL redirects, servicing client lookups in sub-millisecond durations.",
+      tradeoff: "Drastically limits PostgreSQL read load on direct request paths, but requires active synchronization logic during URL mappings deletions or updates."
+    },
+    kafka: {
+      name: "Kafka Analytics Engine",
+      role: "Decouples analytical click-event tracking from the redirection flow. Click events are ingested asynchronously without blocking client redirects.",
+      tradeoff: "Analytics writes never interfere with direct redirection performance, but analytics statistics reports are eventually consistent."
+    },
+    postgres: {
+      name: "PostgreSQL Database",
+      role: "Primary persistent store mapping short codes to long URLs, hosting user configurations, and housing aggregated analytics metrics.",
+      tradeoff: "Ensures durability and reliable indexing for long-term metadata, but high-throughput clicks must bypass direct DB writes via Kafka."
+    }
+  };
+
+  const handleNodeClick = (nodeKey: string, project: "intellishop" | "linkify") => {
+    const map = project === "intellishop" ? intelliShopNodes : linkifyNodes;
     setSelectedNode(map[nodeKey] || null);
   };
 
@@ -107,17 +112,17 @@ export const ProjectsSection: React.FC = () => {
           </button>
           <button
             onClick={() => {
-              setActiveProjectTab("scalecart");
+              setActiveProjectTab("linkify");
               setSelectedNode(null);
               setActiveSubTab("overview");
             }}
             className={`pb-4 px-6 font-mono text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
-              activeProjectTab === "scalecart"
+              activeProjectTab === "linkify"
                 ? "text-brand-blue border-brand-blue"
                 : "text-slate-500 border-transparent hover:text-slate-300"
             }`}
           >
-            02 // ScaleCart (Currently Building)
+            02 // Linkify (Active)
             <span className="h-1.5 w-1.5 rounded-full bg-brand-cyan animate-pulse"></span>
           </button>
         </div>
@@ -131,7 +136,7 @@ export const ProjectsSection: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between gap-4 mb-4">
                   <h3 className="text-2xl font-bold text-white font-sans">
-                    {activeProjectTab === "intellishop" ? "IntelliShop" : "ScaleCart"}
+                    {activeProjectTab === "intellishop" ? "IntelliShop" : "Linkify"}
                   </h3>
                   <div className="flex gap-2">
                     {activeProjectTab === "intellishop" ? (
@@ -142,8 +147,8 @@ export const ProjectsSection: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Sub Tab selection for ScaleCart detailed specs */}
-                {activeProjectTab === "scalecart" && (
+                {/* Sub Tab selection for detailed specs */}
+                {activeProjectTab === "intellishop" ? (
                   <div className="flex flex-wrap border-b border-slate-800/80 mb-5 font-mono text-[10px] gap-1">
                     <button
                       onClick={() => setActiveSubTab("overview")}
@@ -154,107 +159,148 @@ export const ProjectsSection: React.FC = () => {
                       OVERVIEW
                     </button>
                     <button
-                      onClick={() => setActiveSubTab("core")}
+                      onClick={() => setActiveSubTab("pipelines")}
                       className={`pb-2 px-2.5 font-bold border-b-2 transition-all ${
-                        activeSubTab === "core" ? "text-brand-blue border-brand-blue" : "text-slate-500 border-transparent hover:text-slate-300"
+                        activeSubTab === "pipelines" ? "text-brand-blue border-brand-blue" : "text-slate-500 border-transparent hover:text-slate-300"
                       }`}
                     >
-                      CORE ARCHITECTURE
+                      PIPELINES & LOCKING
                     </button>
                     <button
-                      onClick={() => setActiveSubTab("async")}
+                      onClick={() => setActiveSubTab("security")}
                       className={`pb-2 px-2.5 font-bold border-b-2 transition-all ${
-                        activeSubTab === "async" ? "text-brand-blue border-brand-blue" : "text-slate-500 border-transparent hover:text-slate-300"
+                        activeSubTab === "security" ? "text-brand-blue border-brand-blue" : "text-slate-500 border-transparent hover:text-slate-300"
                       }`}
                     >
-                      ASYNC PATTERNS
+                      SECURITY & LIMITING
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap border-b border-slate-800/80 mb-5 font-mono text-[10px] gap-1">
+                    <button
+                      onClick={() => setActiveSubTab("overview")}
+                      className={`pb-2 px-2.5 font-bold border-b-2 transition-all ${
+                        activeSubTab === "overview" ? "text-brand-blue border-brand-blue" : "text-slate-500 border-transparent hover:text-slate-300"
+                      }`}
+                    >
+                      OVERVIEW
                     </button>
                     <button
-                      onClick={() => setActiveSubTab("roadmap")}
+                      onClick={() => setActiveSubTab("caching")}
                       className={`pb-2 px-2.5 font-bold border-b-2 transition-all ${
-                        activeSubTab === "roadmap" ? "text-brand-blue border-brand-blue" : "text-slate-500 border-transparent hover:text-slate-300"
+                        activeSubTab === "caching" ? "text-brand-blue border-brand-blue" : "text-slate-500 border-transparent hover:text-slate-300"
                       }`}
                     >
-                      RESILIENCE & ROADMAP
+                      ID GEN & CACHING
+                    </button>
+                    <button
+                      onClick={() => setActiveSubTab("analytics")}
+                      className={`pb-2 px-2.5 font-bold border-b-2 transition-all ${
+                        activeSubTab === "analytics" ? "text-brand-blue border-brand-blue" : "text-slate-500 border-transparent hover:text-slate-300"
+                      }`}
+                    >
+                      ANALYTICS & LIMITS
                     </button>
                   </div>
                 )}
 
                 {/* Descriptions based on selected project */}
                 {activeProjectTab === "intellishop" ? (
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-mono font-bold text-slate-300 uppercase tracking-wide">
-                      Shop Management System | Full-Stack Software Project
-                    </h4>
-                    <p className="text-xs md:text-sm text-slate-300 leading-relaxed font-sans">
-                      Built a full-stack shop management software for a local medical and grocery store to digitize billing, inventory, customer credit management, and business operations. Developed the backend using Java Spring Boot and PostgreSQL, and designed a modern React-based frontend. Implemented features such as inventory tracking, expiry alerts, automated monthly billing for credit customers, barcode/manual product billing, customer transaction management, supplier and employee management, and sales analytics. Designed an optimized relational database schema with scalable architecture and real-world business workflow handling.
-                    </p>
+                  <div className="space-y-3.5 text-xs md:text-sm text-slate-300 leading-relaxed font-sans max-h-[300px] overflow-y-auto pr-2">
+                    {activeSubTab === "overview" && (
+                      <div className="space-y-3">
+                        <h4 className="text-sm font-mono font-bold text-slate-300 uppercase tracking-wide">
+                          Distributed E-Commerce Backend System
+                        </h4>
+                        <p>
+                          IntelliShop is a production-grade distributed e-commerce backend architecture built to process concurrent order placements safely and scale under high request load.
+                        </p>
+                        <div className="bg-slate-950/80 border border-slate-800 rounded p-3 font-mono text-[10px] space-y-1">
+                          <div className="text-slate-500">RUNTIME_SPECIFICATION:</div>
+                          <div><span className="text-slate-400">Language:</span> Java 21</div>
+                          <div><span className="text-slate-400">Framework:</span> Spring Boot 3.5.3 / Spring Security</div>
+                          <div><span className="text-slate-400">Persistence:</span> PostgreSQL (JPA / Hibernate)</div>
+                          <div><span className="text-slate-400">Caching & Messaging:</span> Redis, Apache Kafka, Docker (WSL)</div>
+                        </div>
+                      </div>
+                    )}
+
+                    {activeSubTab === "pipelines" && (
+                      <div className="space-y-2.5">
+                        <div>
+                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Event-Driven Order Processing</strong>
+                          <p className="text-xs mt-0.5">Architected an event-driven order processing pipeline using Apache Kafka, decoupling order placement from slow database transactions. Client requests return immediately with a `PENDING` state, guaranteeing high write throughput.</p>
+                        </div>
+                        <div>
+                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Transactional Outbox Guarantees</strong>
+                          <p className="text-xs mt-0.5">Engineered outbox-style event publishing using Spring's `TransactionSynchronizationManager` to ensure Kafka broker events are published only after database transactions commit, preventing data propagation inconsistencies.</p>
+                        </div>
+                        <div>
+                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Custom Redis Distributed Locking</strong>
+                          <p className="text-xs mt-0.5">Built a custom locking service utilizing atomic Redis `SETNX` commands with Lua-scripted lock release tokens, preventing race conditions and inventory corruption across concurrent worker threads.</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {activeSubTab === "security" && (
+                      <div className="space-y-2.5">
+                        <div>
+                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">AOP Rate Limiting & Caching</strong>
+                          <p className="text-xs mt-0.5">Designed a sliding-window rate limiter using Redis Sorted Sets (ZSET) coupled with Spring AOP via a custom `@RateLimit` annotation. Implemented cascading cache invalidation (`@CacheEvict`) to resolve dirty-reads, reducing PostgreSQL read load by ~40%.</p>
+                        </div>
+                        <div>
+                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Stateless JWT Authentication</strong>
+                          <p className="text-xs mt-0.5">Secured client APIs with short-lived JWT tokens (15-min rotation), DB-backed refresh token session stores with unique UUID identities, automated expired token garbage collection, and strict RBAC enforcement across 3 roles.</p>
+                        </div>
+                        <div>
+                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Environment Containerization</strong>
+                          <p className="text-xs mt-0.5">Containerized the Apache Kafka brokers and other dependencies using Docker (WSL) to replicate a multi-service distributed environment locally and test system durability under load.</p>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-3.5 text-xs md:text-sm text-slate-300 leading-relaxed font-sans max-h-[300px] overflow-y-auto pr-2">
                     {activeSubTab === "overview" && (
                       <div className="space-y-3">
                         <h4 className="text-sm font-mono font-bold text-slate-300 uppercase tracking-wide">
-                          High-Scale Order & Inventory Backend
+                          Distributed URL Shortening Service
                         </h4>
                         <p>
-                          ScaleCart is a highly distributed order and inventory microservice suite structured to simulate high-load production-grade transactions.
+                          Linkify is a low-latency distributed URL shortener designed to support high-throughput redirection clicks, collision-free code generation, and non-blocking click-analytics ingestion.
                         </p>
                         <div className="bg-slate-950/80 border border-slate-800 rounded p-3 font-mono text-[10px] space-y-1">
                           <div className="text-slate-500">RUNTIME_SPECIFICATION:</div>
-                          <div><span className="text-slate-400">Language:</span> Java 23</div>
-                          <div><span className="text-slate-400">Framework:</span> Spring Boot 4.0 / Spring Security</div>
-                          <div><span className="text-slate-400">Persistent:</span> PostgreSQL 17 / Hibernate</div>
+                          <div><span className="text-slate-400">Language:</span> Java 21</div>
+                          <div><span className="text-slate-400">Framework:</span> Spring Boot 4.1.0 / Spring MVC</div>
+                          <div><span className="text-slate-400">Persistence:</span> PostgreSQL</div>
                           <div><span className="text-slate-400">Caching & Messaging:</span> Redis, Apache Kafka</div>
                         </div>
                       </div>
                     )}
 
-                    {activeSubTab === "core" && (
+                    {activeSubTab === "caching" && (
                       <div className="space-y-2.5">
                         <div>
-                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Authentication & Authorization</strong>
-                          <p className="text-xs mt-0.5">JWT-based auth with RBAC (CUSTOMER, SELLER, ADMIN). Refresh token rotation with reuse detection — if a stolen token is reused, all sessions for that user are immediately revoked. Access tokens expire in 15 mins, and long-lived refresh tokens (7 days) are stored in the DB for server-side invalidation.</p>
+                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Snowflake-Style ID Generator</strong>
+                          <p className="text-xs mt-0.5">Designed a custom Base62 encoder backed by a Snowflake-style distributed ID generator. This guarantees globally unique, collision-free short codes across horizontally scaled nodes without requiring DB coordination.</p>
                         </div>
                         <div>
-                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Product Catalog Caching & Pagination</strong>
-                          <p className="text-xs mt-0.5">Product reads are cached in Redis with a 5-min TTL. Updates trigger cache invalidation via a write-invalidate pattern. Search results use filtered keyset pagination with Base64-encoded opaque cursors, providing O(log n) search performance via composite indexing on `(status, category, price, created_at, id)`.</p>
-                        </div>
-                        <div>
-                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Order Idempotency & Stock Allocation</strong>
-                          <p className="text-xs mt-0.5">Order placement is idempotent (requests filtered via Redis lookup with DB unique constraint fallbacks). Handles concurrent stock reservation without DB locks via optimistic locking (`@Version`) with 3-attempt retries and exponential backoff. Available stock is calculated dynamically (`quantity - reserved`) using a decoupled reserved column.</p>
+                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Redis Write-Through Caching</strong>
+                          <p className="text-xs mt-0.5">Reduced HTTP redirect latency to sub-milliseconds by implementing a Redis write-through caching strategy for hot URL mappings, minimizing PostgreSQL read IOPS on critical redirect paths.</p>
                         </div>
                       </div>
                     )}
 
-                    {activeSubTab === "async" && (
+                    {activeSubTab === "analytics" && (
                       <div className="space-y-2.5">
                         <div>
-                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Payment Saga (Choreographed System)</strong>
-                          <p className="text-xs mt-0.5">Choreography-based distributed saga across Order and Payment services via Kafka. Payment success triggers stock confirmation and order confirmation. Payment failure triggers stock release and order failure with reasons. Modeled for drop-in real payment integration.</p>
+                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Kafka Analytics Ingestion</strong>
+                          <p className="text-xs mt-0.5">Decoupled the click-analytics pipeline from the redirect path using Apache Kafka. Events are ingested asynchronously with at-least-once guarantees, ensuring analytics writes never block user-facing redirections.</p>
                         </div>
                         <div>
-                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Transactional Outbox Pattern</strong>
-                          <p className="text-xs mt-0.5">To prevent dual-write inconsistencies, orders and outbox events are committed inside a single database transaction. A scheduled poller publishes events every 5 seconds to Kafka topics (`order.placed`, `payment.events`, `order.lifecycle`, `inventory.events`), guaranteeing at-least-once message delivery.</p>
-                        </div>
-                      </div>
-                    )}
-
-                    {activeSubTab === "roadmap" && (
-                      <div className="space-y-2 text-xs">
-                        <div>
-                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Resilience Configurations</strong>
-                          <p className="text-slate-300">Redis failures are non-fatal: idempotency checks fall back to the DB, and product caches fall through to the DB via a custom `CacheErrorHandler`. All Redis calls are safely wrapped in try-catches.</p>
-                        </div>
-                        <div className="pt-1.5 border-t border-slate-800/40">
-                          <strong className="text-brand-sky block font-mono text-[11px] uppercase tracking-wide">Planned Enhancements (Roadmap)</strong>
-                          <ul className="list-disc list-inside space-y-0.5 text-slate-400 pl-1 mt-1 font-sans text-[11px]">
-                            <li><strong>Dead Letter Queue:</strong> Failed Kafka messages routed to DLQ with retry/requeue.</li>
-                            <li><strong>Distributed Tracing:</strong> OpenTelemetry trace propagation across HTTP/Kafka.</li>
-                            <li><strong>Circuit Breakers:</strong> wrapping stock reservation calls with Resilience4j.</li>
-                            <li><strong>Rate Limiting:</strong> Redis-backed per-customer Bucket4j limits on order place.</li>
-                            <li><strong>Integration Testing:</strong> saga verification using Testcontainers (Postgres, Redis, Kafka).</li>
-                          </ul>
+                          <strong className="text-white block font-mono text-[11px] uppercase tracking-wide">Idempotency & Limits</strong>
+                          <p className="text-xs mt-0.5">Implemented idempotent shortening APIs and a Redis-backed sliding-window rate limiter to prevent API abuse and ensure consistent behavior under concurrent spikes.</p>
                         </div>
                       </div>
                     )}
@@ -265,7 +311,7 @@ export const ProjectsSection: React.FC = () => {
               {/* Action Buttons */}
               <div className="flex items-center gap-4 pt-6 border-t border-slate-800/80 mt-6">
                 <a
-                  href={activeProjectTab === "intellishop" ? "https://github.com/ha31457/Intelli-Shop-BE" : "https://github.com/ha31457/ScaleCart-BE"}
+                  href={activeProjectTab === "intellishop" ? "https://github.com/ha31457/IntelliShop-BE" : "https://github.com/ha31457/Linkify"}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-2 bg-slate-900 border border-slate-700 hover:border-slate-500 rounded font-mono text-xs font-semibold text-slate-200 hover:text-white flex items-center gap-1.5 transition-all hover:scale-105"
@@ -284,7 +330,7 @@ export const ProjectsSection: React.FC = () => {
             </GlassCard>
           </div>
 
-          {/* Interactive Architecture Visualizer (Right Panel - Styled with horizontal scrolls for mobile) */}
+          {/* Interactive Architecture Visualizer (Right Panel) */}
           <div className="lg:col-span-6 flex flex-col justify-between">
             <GlassCard className="bg-slate-900/20 border-slate-800/80 p-6 flex flex-col h-full" hoverEffect={false}>
               
@@ -298,86 +344,92 @@ export const ProjectsSection: React.FC = () => {
                 </div>
               </div>
 
-              {/* Diagrams Wrapper - Provided with horizontal overflow scroll for small viewports */}
+              {/* Diagrams Wrapper */}
               <div className="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-center items-center relative overflow-x-auto overflow-y-hidden md:overflow-hidden select-none h-64 scrollbar-thin scrollbar-thumb-slate-800">
                 <div className="min-w-[480px] md:min-w-0 w-full flex justify-center items-center h-full">
                   {activeProjectTab === "intellishop" ? (
-                    /* IntelliShop flow diagram (Monolith) */
-                    <div className="flex items-center gap-4 w-full justify-around relative">
-                      <svg className="absolute inset-0 w-full h-full pointer-events-none hidden md:block">
-                        <path d="M 120,60 Q 220,60 220,60" fill="none" stroke="#1e293b" strokeWidth="2" strokeDasharray="3 3" />
-                        <path d="M 330,60 Q 420,60 420,60" fill="none" stroke="#1e293b" strokeWidth="2" strokeDasharray="3 3" />
-                      </svg>
-
-                      {/* Client Node */}
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="px-3 py-2 bg-slate-900 border border-slate-800 rounded font-mono text-[10px] text-slate-400 select-none">
-                          Web Browser
-                        </div>
-                        <span className="text-[8px] font-mono text-slate-600">CLIENT</span>
-                      </div>
-
-                      {/* Auth + API Node */}
+                    /* IntelliShop flow diagram */
+                    <div className="grid grid-cols-4 gap-4 w-full justify-items-center items-center">
+                      
+                      {/* Security */}
                       <button
-                        onClick={() => handleNodeClick("auth", "intellishop")}
-                        className={`px-4 py-2 border rounded font-mono text-[10px] flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
+                        onClick={() => handleNodeClick("security", "intellishop")}
+                        className={`px-3 py-2 border rounded font-mono text-[9px] w-full flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
                           selectedNode?.name.includes("Security")
                             ? "bg-brand-blue/10 border-brand-blue text-brand-light"
                             : "bg-slate-900/90 border-slate-700 text-slate-200"
                         }`}
                       >
-                        <ShieldCheck size={14} className="text-brand-blue" />
-                        <span>Security API</span>
+                        <ShieldCheck size={12} className="text-brand-blue" />
+                        <span>Security JWT</span>
                       </button>
 
-                      {/* JPA Layer */}
+                      {/* Redis Lock */}
                       <button
-                        onClick={() => handleNodeClick("jpa", "intellishop")}
-                        className={`px-4 py-2 border rounded font-mono text-[10px] flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
-                          selectedNode?.name.includes("JPA")
+                        onClick={() => handleNodeClick("redis", "intellishop")}
+                        className={`px-3 py-2 border rounded font-mono text-[9px] w-full flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
+                          selectedNode?.name.includes("Locking")
                             ? "bg-brand-cyan/10 border-brand-cyan text-brand-cyan"
                             : "bg-slate-900/90 border-slate-700 text-slate-200"
                         }`}
                       >
-                        <Layers size={14} className="text-brand-cyan" />
-                        <span>Spring JPA</span>
+                        <Layers size={12} className="text-brand-cyan" />
+                        <span>Redis Lock</span>
                       </button>
 
-                      {/* MySQL Database */}
+                      {/* Kafka Broker */}
                       <button
-                        onClick={() => handleNodeClick("mysql", "intellishop")}
-                        className={`px-4 py-2 border rounded font-mono text-[10px] flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
-                          selectedNode?.name.includes("MySQL")
+                        onClick={() => handleNodeClick("kafka", "intellishop")}
+                        className={`px-3 py-2 border rounded font-mono text-[9px] w-full flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
+                          selectedNode?.name.includes("Kafka")
+                            ? "bg-brand-purple/10 border-brand-purple text-purple-300"
+                            : "bg-slate-900/90 border-slate-700 text-slate-200"
+                        }`}
+                      >
+                        <Radio size={12} className="text-brand-purple animate-pulse" />
+                        <span>Kafka queue</span>
+                      </button>
+
+                      {/* Postgres */}
+                      <button
+                        onClick={() => handleNodeClick("postgres", "intellishop")}
+                        className={`px-3 py-2 border rounded font-mono text-[9px] w-full flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
+                          selectedNode?.name.includes("PostgreSQL")
                             ? "bg-emerald-500/10 border-emerald-500 text-emerald-400"
                             : "bg-slate-900/90 border-slate-700 text-slate-200"
                         }`}
                       >
-                        <Database size={14} className="text-emerald-400" />
-                        <span>MySQL (3NF)</span>
+                        <Database size={12} className="text-emerald-400" />
+                        <span>Postgres DB</span>
                       </button>
+
+                      {/* Decorative connection info lines */}
+                      <div className="col-span-4 text-[8px] font-mono text-slate-600 mt-2 pointer-events-none select-none">
+                        CONNECTOR: REST_CLIENT + DOCKER_WSL | LATENCY_GAP: &lt;10ms
+                      </div>
                     </div>
                   ) : (
-                    /* ScaleCart flow diagram (Microservices) */
+                    /* Linkify flow diagram */
                     <div className="grid grid-cols-4 gap-4 w-full justify-items-center items-center">
                       
-                      {/* Gateway (Spring Cloud Gateway) */}
+                      {/* ID Gen */}
                       <button
-                        onClick={() => handleNodeClick("gateway", "scalecart")}
+                        onClick={() => handleNodeClick("idgen", "linkify")}
                         className={`px-3 py-2 border rounded font-mono text-[9px] w-full flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
-                          selectedNode?.name.includes("Spring Cloud")
+                          selectedNode?.name.includes("Base62")
                             ? "bg-brand-blue/10 border-brand-blue text-brand-light"
                             : "bg-slate-900/90 border-slate-700 text-slate-200"
                         }`}
                       >
                         <Radio size={12} className="text-brand-blue" />
-                        <span>Spring Gateway</span>
+                        <span>Base62 Gen</span>
                       </button>
 
-                      {/* Cache (Redis) */}
+                      {/* Redis Cache */}
                       <button
-                        onClick={() => handleNodeClick("redis", "scalecart")}
+                        onClick={() => handleNodeClick("redis", "linkify")}
                         className={`px-3 py-2 border rounded font-mono text-[9px] w-full flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
-                          selectedNode?.name.includes("Redis")
+                          selectedNode?.name.includes("Caching")
                             ? "bg-brand-cyan/10 border-brand-cyan text-brand-cyan"
                             : "bg-slate-900/90 border-slate-700 text-slate-200"
                         }`}
@@ -386,9 +438,9 @@ export const ProjectsSection: React.FC = () => {
                         <span>Redis Cache</span>
                       </button>
 
-                      {/* Queue (Kafka) */}
+                      {/* Kafka Queue */}
                       <button
-                        onClick={() => handleNodeClick("kafka", "scalecart")}
+                        onClick={() => handleNodeClick("kafka", "linkify")}
                         className={`px-3 py-2 border rounded font-mono text-[9px] w-full flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
                           selectedNode?.name.includes("Kafka")
                             ? "bg-brand-purple/10 border-brand-purple text-purple-300"
@@ -396,12 +448,12 @@ export const ProjectsSection: React.FC = () => {
                         }`}
                       >
                         <Radio size={12} className="text-brand-purple animate-pulse" />
-                        <span>Kafka Queue</span>
+                        <span>Kafka events</span>
                       </button>
 
-                      {/* DBMS (PostgreSQL) */}
+                      {/* Postgres */}
                       <button
-                        onClick={() => handleNodeClick("postgres", "scalecart")}
+                        onClick={() => handleNodeClick("postgres", "linkify")}
                         className={`px-3 py-2 border rounded font-mono text-[9px] w-full flex flex-col items-center gap-1 shadow cursor-pointer transition-all hover:scale-105 ${
                           selectedNode?.name.includes("PostgreSQL")
                             ? "bg-emerald-500/10 border-emerald-500 text-emerald-400"
@@ -409,12 +461,12 @@ export const ProjectsSection: React.FC = () => {
                         }`}
                       >
                         <Database size={12} className="text-emerald-400" />
-                        <span>PG Master-Repl</span>
+                        <span>Postgres DB</span>
                       </button>
 
                       {/* Decorative connection info lines */}
                       <div className="col-span-4 text-[8px] font-mono text-slate-600 mt-2 pointer-events-none select-none">
-                        CONNECTOR: REST_CLIENT + AMQP_EVENT | LATENCY_GAP: &lt;15ms
+                        CONNECTOR: REST_CLIENT + KAFKA_STREAM | LATENCY_GAP: &lt;15ms
                       </div>
                     </div>
                   )}
